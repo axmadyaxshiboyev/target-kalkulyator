@@ -1,18 +1,20 @@
 :root {
-  --bg: #fafafa;
+  --bg: #f4fbf8;
   --surface: #ffffff;
-  --green: #1fb07a;
-  --green-dark: #17946a;
-  --green-light: #a7e8cf;
-  --green-bg: #e8f7f0;
-  --text: #3b4a50;
-  --text-2: #7a8a90;
-  --line: #d9dee0;
-  --danger: #e5484d;
-  --danger-bg: #fdecec;
-  --warn: #f5a524;
-  --warn-text: #b7770c;
-  --warn-bg: #fef4e2;
+  --green: #00b368;
+  --green-hover: #009a58;
+  --green-dark: #008f53;
+  --green-light: #9ee6c4;
+  --green-bg: #e3f7ec;
+  --ink: #0b3b2e;
+  --text: #2f4a42;
+  --text-2: #6f8a82;
+  --line: #d3e3dc;
+  --danger: #e5383b;
+  --danger-bg: #fdeaea;
+  --warn: #f59e0b;
+  --warn-text: #b45309;
+  --warn-bg: #fef3dc;
   --radius: 5px;
   font-family: 'Inter', 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   color: var(--text);
@@ -77,7 +79,8 @@ b { font-weight: 600; }
 }
 .tab + .tab { border-left: 1px solid var(--line); }
 .tab:hover { color: var(--text); }
-.tab.active { color: var(--green); border-bottom-color: var(--green); }
+.tab.active { color: #fff; background: var(--green); border-bottom-color: var(--green); }
+.tab.active:hover { background: var(--green-hover); }
 .currency {
   display: flex;
   border: 1px solid var(--line);
@@ -110,6 +113,7 @@ b { font-weight: 600; }
 
 /* ---------------- Underline input */
 .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 28px; }
+.field-label { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
 .field label {
   display: block;
   font-size: 12px;
@@ -117,7 +121,6 @@ b { font-weight: 600; }
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--text-2);
-  margin-bottom: 4px;
 }
 .field-row {
   display: flex;
@@ -140,7 +143,7 @@ b { font-weight: 600; }
   color: var(--text);
   padding: 6px 0 8px;
 }
-.field input::placeholder { color: #b9c3c7; font-weight: 400; }
+.field input::placeholder { color: #a9bdb6; font-weight: 400; font-size: 14px; font-style: italic; }
 .suffix { color: var(--text-2); font-size: 13px; padding-left: 8px; white-space: nowrap; }
 .hint { font-size: 12px; color: var(--text-2); margin-top: 4px; }
 
@@ -154,6 +157,16 @@ b { font-weight: 600; }
   font-weight: 500;
 }
 .btn-ghost:hover { border-color: var(--text-2); }
+.btn-fill {
+  background: var(--green);
+  color: #fff;
+  border: 1px solid var(--green);
+  border-radius: var(--radius);
+  padding: 10px 18px;
+  font-weight: 600;
+  transition: background 0.15s;
+}
+.btn-fill:hover { background: var(--green-hover); border-color: var(--green-hover); }
 .btn-link { background: none; border: none; color: var(--green); font-weight: 500; padding: 0; }
 .btn-link:hover { text-decoration: underline; }
 .btn-primary {
@@ -167,7 +180,7 @@ b { font-weight: 600; }
   font-weight: 600;
   transition: background 0.15s;
 }
-.btn-primary:hover { background: var(--green-dark); }
+.btn-primary:hover { background: var(--green-hover); }
 
 /* ---------------- Results */
 .kicker {
@@ -183,6 +196,7 @@ b { font-weight: 600; }
   line-height: 1.05;
   letter-spacing: -0.03em;
   margin: 6px 0 24px;
+  color: var(--ink);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -277,7 +291,7 @@ b { font-weight: 600; }
   white-space: nowrap;
 }
 .table td { padding: 11px 12px 11px 0; border-bottom: 1px solid #eceff0; white-space: nowrap; }
-.table td:first-child { color: var(--text-2); white-space: normal; }
+.table td:first-child { color: var(--text-2); white-space: nowrap; }
 .table-2 td:last-child { text-align: right; font-weight: 500; padding-right: 0; }
 .note { font-size: 12px; color: var(--text-2); margin: 10px 0 0; }
 .empty { color: var(--text-2); font-size: 14px; margin: 0; }
@@ -341,4 +355,126 @@ b { font-weight: 600; }
   .report-meta { grid-template-columns: 1fr; gap: 20px; }
   .footer { padding: 20px 16px 32px; }
   .table { font-size: 13px; }
+}
+
+/* ---------------- Hukm bloki */
+.verdict {
+  border-left: 6px solid var(--line);
+  background: #eef3f1;
+  border-radius: 0 8px 8px 0;
+  padding: 18px 22px;
+  margin-bottom: 36px;
+}
+.verdict-title { font-size: 26px; font-weight: 700; letter-spacing: 0.01em; line-height: 1.2; }
+.verdict-text { margin-top: 6px; font-size: 15px; color: var(--text); }
+.verdict-good { background: var(--green-bg); border-left-color: var(--green); }
+.verdict-good .verdict-title { color: var(--green-dark); }
+.verdict-mid { background: var(--warn-bg); border-left-color: var(--warn); }
+.verdict-mid .verdict-title { color: var(--warn-text); }
+.verdict-bad { background: var(--danger-bg); border-left-color: var(--danger); }
+.verdict-bad .verdict-title { color: var(--danger); }
+.verdict-neutral .verdict-title { color: var(--text-2); font-size: 20px; }
+
+/* ---------------- "?" izohlar */
+.term { display: inline-flex; align-items: center; gap: 5px; }
+.hint-wrap { position: relative; display: inline-flex; }
+.q {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.q:hover, .q[aria-expanded='true'] { background: var(--green); border-color: var(--green); color: #fff; }
+.tip {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: -8px;
+  z-index: 20;
+  width: min(270px, 80vw);
+  background: var(--ink);
+  color: #fff;
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: normal;
+  text-align: left;
+  box-shadow: 0 8px 24px rgba(11, 59, 46, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.tip-right { left: auto; right: -8px; }
+.tip-title { font-weight: 600; }
+.tip-text { color: #d6ece3; }
+.tip-formula { color: var(--green-light); font-size: 12px; }
+
+/* ---------------- Qo'shimcha bo'lim */
+.more { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 14px; }
+.more summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text);
+  list-style: none;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.more summary::-webkit-details-marker { display: none; }
+.more summary::before { content: '+'; color: var(--green); font-size: 16px; width: 12px; }
+.more[open] summary::before { content: '−'; }
+.more-note { font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--text-2); font-size: 13px; }
+.more-fields { margin-top: 20px; }
+
+/* ---------------- Reja yo'q izohi */
+.callout {
+  background: var(--surface);
+  border: 1px dashed var(--green);
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+}
+.callout p { margin: 0 0 6px; }
+
+/* ---------------- Hisobot turi */
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--green);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 12px;
+  max-width: 100%;
+}
+.segmented button {
+  background: var(--surface);
+  border: none;
+  color: var(--green-dark);
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.segmented button + button { border-left: 1px solid var(--green); }
+.segmented button.active { background: var(--green); color: #fff; }
+
+@media (max-width: 600px) {
+  .verdict-title { font-size: 22px; }
+  .segmented { display: flex; }
+  .segmented button { flex: 1; padding: 8px 6px; }
 }

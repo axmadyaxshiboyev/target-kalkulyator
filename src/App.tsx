@@ -3,7 +3,10 @@ import { compareWithPlan, computePlan, computeResult, diagnose, type PlanInput, 
 import { parseInput } from './lib/format'
 import { PlanForm, PlanResults } from './components/PlanView'
 import { ResultForm, ResultResults } from './components/ResultView'
-import { PLAN_EMPTY, PLAN_EXAMPLE, RESULT_EMPTY, useAppState, type PlanFields, type ResultFields } from './state'
+import {
+  PLAN_EMPTY, PLAN_EXAMPLE, RESULT_EMPTY, RESULT_EXAMPLE, RESULT_EXAMPLE_SHARED,
+  useAppState, type PlanFields, type ReportView, type ResultFields,
+} from './state'
 
 export default function App() {
   const [s, setS] = useAppState()
@@ -12,6 +15,11 @@ export default function App() {
   const setResult = (k: keyof ResultFields, v: string) => setS((p) => ({ ...p, result: { ...p.result, [k]: v } }))
   const onClient = (v: string) => setS((p) => ({ ...p, client: v }))
   const onPeriod = (v: string) => setS((p) => ({ ...p, period: v }))
+  const onReportView = (v: ReportView) => setS((p) => ({ ...p, reportView: v }))
+  const goPlan = () => {
+    setS((p) => ({ ...p, mode: 'plan' }))
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
 
   const planInput: PlanInput = useMemo(
     () => ({
@@ -43,10 +51,18 @@ export default function App() {
     [s.result, planInput],
   )
   const result = useMemo(() => computeResult(resultInput), [resultInput])
-  const comps = useMemo(() => compareWithPlan(result, plan, planInput), [result, plan, planInput])
+  // Reja to'liq to'ldirilmagan bo'lsa, natija rejaga solishtirilmaydi.
+  const planFilled = plan.status !== null
+  const comps = useMemo(
+    () => compareWithPlan(result, planFilled ? plan : null, planFilled ? planInput : null),
+    [result, plan, planInput, planFilled],
+  )
   const issues = useMemo(() => diagnose(result, comps), [result, comps])
 
-  const common = { cur: s.currency, client: s.client, period: s.period, onClient, onPeriod }
+  const common = {
+    cur: s.currency, client: s.client, period: s.period, onClient, onPeriod,
+    reportView: s.reportView, onReportView,
+  }
 
   return (
     <div className="app">
@@ -109,6 +125,9 @@ export default function App() {
               setPlan={setPlan}
               cur={s.currency}
               onClear={() => setS((p) => ({ ...p, result: RESULT_EMPTY }))}
+              onExample={() =>
+                setS((p) => ({ ...p, result: RESULT_EXAMPLE, plan: { ...p.plan, ...RESULT_EXAMPLE_SHARED } }))
+              }
             />
           )}
         </section>
@@ -116,7 +135,15 @@ export default function App() {
           {s.mode === 'plan' ? (
             <PlanResults input={planInput} plan={plan} {...common} />
           ) : (
-            <ResultResults input={resultInput} r={result} comps={comps} issues={issues} {...common} />
+            <ResultResults
+              input={resultInput}
+              r={result}
+              comps={comps}
+              issues={issues}
+              planFilled={planFilled}
+              onGoPlan={goPlan}
+              {...common}
+            />
           )}
         </section>
       </main>

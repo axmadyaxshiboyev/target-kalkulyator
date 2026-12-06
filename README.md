@@ -4,7 +4,8 @@ O'zbek targetologlari uchun reklama kalkulyatori. Hammasi brauzerda ishlaydi, ba
 
 - **Reja** rejimi: reklamadan oldin byudjet va konversiyalar bo'yicha kutilayotgan lid, sotuv, daromad, foyda va yaxshi target uchun maqsadli CPL / CAC / ROAS.
 - **Natija** rejimi: reklama tugagach haqiqiy raqamlar bo'yicha hukm (yaxshi / o'rtacha / zarar), reja bilan taqqoslash va "Muammo qayerda?" tahlili.
-- **Mijozga hisobot**: Telegram'ga qo'yishga tayyor qisqa matn, "Nusxa olish" tugmasi bilan.
+- **Mijozga hisobot**: Telegram'ga tayyor matn, ikki variantda — "Mijoz uchun" (oddiy tilda, atamalarsiz) va "Targetolog uchun (batafsil)".
+- Ikkala rejimda "Namuna qiymatlar" tugmasi, har bir atama yonida "?" izohi.
 - so'm / USD belgisi, kiritilgan qiymatlar `localStorage`'da saqlanadi, mobilga moslangan.
 
 ## Ishga tushirish

@@ -87,3 +87,93 @@ export function buildResultReport(
   ]
   return lines.join('\n')
 }
+
+/* ------------------------------------------------------------------
+ * MIJOZ UCHUN hisobot: oddiy tilda, texnik atamalarsiz (CTR, ROAS, CAC...).
+ * ------------------------------------------------------------------ */
+
+/** "📊 Reklama hisoboti — Mijoz, Davr"; bo'sh qismlar tashlab yuboriladi. */
+export function clientHeader(title: string, meta: ReportMeta): string {
+  const parts = [meta.client.trim(), meta.period.trim()].filter(Boolean)
+  return parts.length ? `📊 ${title} — ${parts.join(', ')}` : `📊 ${title}`
+}
+
+/** 3,52 → "3,52"; valyutaga qarab "so'm" yoki "dollar". */
+function perUnit(roas: number | null, cur: Currency): string {
+  if (roas === null || !Number.isFinite(roas)) return ''
+  const unit = cur === 'UZS' ? "so'm" : 'dollar'
+  return `Har 1 ${unit} reklamaga ${formatRoas(roas).replace('x', '')} ${unit} savdo qaytdi`
+}
+
+const approx = (v: number | null, cur: Currency) => (v === null ? DASH : '~' + formatMoney(v, cur))
+const absApprox = (v: number | null, cur: Currency) => (v === null ? DASH : '~' + formatMoney(Math.abs(v), cur))
+
+/** Muammo turiga qarab mijozga tushunarli keyingi qadam. */
+const CLIENT_STEPS: Record<string, string> = {
+  creative: 'Reklama rasm va videolarini yangilab, ko\'proq odamni qiziqtiramiz.',
+  audienceCost: 'Reklamani kengroq odamlarga ko\'rsatib, uning narxini arzonlashtiramiz.',
+  landing: 'Ariza qoldirish sahifasini soddalashtirib, ko\'proq ariza olamiz.',
+  sales: 'Arizalarga tezroq javob berish va sotuv suhbatini kuchaytirish kerak.',
+  fatigue: 'Reklama bir xil odamlarga ko\'p ko\'rsatildi — yangi rasm va video tayyorlaymiz.',
+  priceMargin: 'Arizalar va xaridlar yetarli, foydani oshirish uchun narx yoki paketlarni ko\'rib chiqamiz.',
+}
+
+export function buildClientResultReport(
+  input: ResultInput,
+  r: ResultMetrics,
+  issues: Issue[],
+  meta: ReportMeta,
+  cur: Currency,
+): string {
+  let verdict: string
+  if (r.verdict === 'good') verdict = `✅ Natija: Reklama foyda keltirdi: ${approx(r.netProfit, cur)} sof foyda`
+  else if (r.verdict === 'mid')
+    verdict = `⚠️ Natija: Reklama o'zini oqladi, lekin foyda kam: ${approx(r.netProfit, cur)} sof foyda`
+  else if (r.verdict === 'bad') verdict = `❌ Natija: Reklama hozircha zarar keltirdi: ${absApprox(r.netProfit, cur)} zarar`
+  else verdict = 'Natija: hisoblash uchun ma\'lumot yetarli emas'
+
+  const step = issues[0]
+    ? CLIENT_STEPS[issues[0].key]
+    : r.verdict === 'good'
+      ? 'Natija yaxshi — byudjetni asta-sekin oshirib, ko\'proq mijoz olamiz.'
+      : 'Eng zaif bosqichni topib, uni yaxshilaymiz.'
+
+  const roasLine = perUnit(r.roas, cur)
+  return [
+    clientHeader('Reklama hisoboti', meta),
+    `💰 Reklamaga sarflandi: ${formatMoney(input.spent, cur)}`,
+    `📩 ${formatCount(input.leads)} ta ariza keldi (har biriga ${approx(r.cpl, cur)})`,
+    `🛒 ${formatCount(input.sales)} kishi xarid qildi (har bir xaridorga ${approx(r.cac, cur)})`,
+    `💵 Savdo: ${formatMoney(r.revenue, cur)}${roasLine ? '. ' + roasLine : ''}`,
+    verdict,
+    `➡️ Keyingi qadam: ${step}`,
+  ].join('\n')
+}
+
+export function buildClientPlanReport(plan: PlanResult, budget: number | null, meta: ReportMeta, cur: Currency): string {
+  let verdict: string
+  let step: string
+  if (plan.status === 'profit') {
+    verdict = `✅ Natija: Reja bo'yicha ${approx(plan.netProfit, cur)} sof foyda kutilmoqda`
+    step = 'Reklamani boshlaymiz va birinchi haftadan keyin natijani rejaga solishtiramiz.'
+  } else if (plan.status === 'loss') {
+    verdict = `❌ Natija: Hozirgi raqamlarda reklama ${absApprox(plan.netProfit, cur)} zarar keltirishi mumkin`
+    step = 'Har bir ariza narxini arzonlashtirish yoki ko\'proq arizani xaridga aylantirish ustida ishlaymiz.'
+  } else if (plan.status === 'zero') {
+    verdict = '⚠️ Natija: Reja bo\'yicha reklama o\'zini zo\'rg\'a qoplaydi'
+    step = 'Arizalarni arzonroq olish yo\'llarini topib, foydani oshiramiz.'
+  } else {
+    verdict = 'Natija: hisoblash uchun ma\'lumot yetarli emas'
+    step = 'Rejani to\'liq to\'ldiramiz.'
+  }
+  const roasLine = plan.roas === null ? '' : perUnit(plan.roas, cur).replace('qaytdi', 'qaytishi kutilmoqda')
+  return [
+    clientHeader('Reklama rejasi', meta),
+    `💰 Reklama byudjeti: ${formatMoney(budget, cur)}`,
+    `📩 Taxminan ${formatCount(plan.leads)} ta ariza kutilmoqda (har biriga ${approx(plan.cpl, cur)})`,
+    `🛒 Taxminan ${formatCount(plan.sales)} kishi xarid qiladi (har bir xaridorga ${approx(plan.cac, cur)})`,
+    `💵 Kutilayotgan savdo: ${formatMoney(plan.revenue, cur)}${roasLine ? '. ' + roasLine : ''}`,
+    verdict,
+    `➡️ Keyingi qadam: ${step}`,
+  ].join('\n')
+}
